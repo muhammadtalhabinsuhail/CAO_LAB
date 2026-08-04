@@ -1,0 +1,2026 @@
+====================================================================
+CS-252 COMPUTER ARCHITECTURE & ORGANIZATION - PRACTICAL WORKBOOK
+ALL LAB EXERCISES: QUESTIONS + CODE (EXTRACTED)
+Submitted by: Muhammad Talha Bin Suhail (CT-24312)
+====================================================================
+
+
+====================================================================
+LAB # 01 - EXPLORING INSTRUCTION SET ARCHITECTURE X86 MACHINES
+====================================================================
+
+--------------------------------------------------------------
+QUESTION 1:
+Fill in the following tables to show storage of 0xABDADDBA at
+address 1996 in the memory of a machine using (i) little endian
+(ii) big endian byte ordering.
+--------------------------------------------------------------
+ANSWER:
+
+BIG Endian                         LITTLE Endian
+Address    Contents                Address    Contents
+1996       AB                      1996       BA
+1997       DA                      1997       DD
+1998       DD                      1998       DA
+1999       BA                      1999       AB
+
+
+--------------------------------------------------------------
+QUESTION 2:
+What is the significance of learning ISA of a processor?
+--------------------------------------------------------------
+ANSWER:
+The instructor set architecture (ISA) provides an abstraction that defines the
+interface between software and hardware. For these reasons, it is very
+important to learn ISA, in learning ISA, it explains how a processor will
+execute instructions, how registers and memory are accessed, and how
+programs can be translated into machine-level operations. Understanding ISA
+is helpful for a programmer in writing efficient code, understanding low-level
+execution, performance optimization, and compiler and operating system
+design.
+
+
+--------------------------------------------------------------
+QUESTION 3:
+Show the ECX register and the size and position of the CH, CL, and CX within it.
+--------------------------------------------------------------
+ANSWER:
+
+Register    Size       Position
+ECX         32 bit     Full
+CX          16 bit     Lower half
+CH          8 bit      Upper of CX
+CL          8 bit      Lower of CX
+
+ECX (32-bit register)
+Upper 16-bit  |  CH (8 bit)  |  CL (8 bit)
+              |     CX (16 bit)          |
+
+Bit 31 ------- 15 ------- 7 ------- 0
+   Bits 31-16  |  CH: Bits 15-8  |  CL: Bits 7-0
+
+
+--------------------------------------------------------------
+QUESTION 4:
+For each add instruction in this exercise, assume that EAX contains the
+given contents before the instruction is executed. Give the contents of
+EAX as well as the values of the CF, OF, SF, PF, AF and ZF after the
+instruction is executed. All numbers are in hex.
+--------------------------------------------------------------
+ANSWER (Ans 4):
+
+EAX(Before)   Instruction     EAX(After)   CF  OF  SF  PF  AF  ZF
+00000045      ADD EAX,45      0000008A     0   0   0   1   0   0
+FFFFFF45      ADD EAX,45      FFFFFF8A     0   0   1   1   0   0
+00000045      SUB EAX,46      FFFFFFFF     1   0   1   1   1   0
+FFFFFF45      SUB EAX,9A      FFFFFEAB     0   0   1   0   1   0
+FFFFFFFF      ADD EAX,1       00000000     1   0   0   1   1   1
+
+
+====================================================================
+LAB # 02 - INTRODUCTION TO ASSEMBLY LANGUAGE TOOLS
+====================================================================
+
+--------------------------------------------------------------
+QUESTION 1:
+Name four software tools used for assembly language programming.
+--------------------------------------------------------------
+ANSWER:
+Assembler, linker, debugger, editor
+
+
+--------------------------------------------------------------
+QUESTION 2:
+Convert the following numbers using Base Converter:
+a) 10110011b (binary to hexadecimal)
+b) 455d (decimal to binary)
+c) 2AFh (hexadecimal to binary)
+d) 0A1h (hexadecimal to binary)
+Do all the calculations manually and compare with the results obtained
+using base converter.
+--------------------------------------------------------------
+ANSWER:
+a) 10110011b = B3h
+b) 455d = 0000000111000111b
+c) 2AFh = 0000001010101111b
+d) 0A1h = 0000000010100001b
+
+
+--------------------------------------------------------------
+QUESTION 3:
+Write each of the following 8-bit Signed Binary Integers in Decimal:
+a) 11011100 =
+b) 10010001 =
+c) 10001111 =
+d) 10000000 =
+--------------------------------------------------------------
+ANSWER:
+a) 11011100b = -128+64+16+8+4 = -36d
+b) 10010001b = -128+16+1 = -111d
+c) 10001111b = -128+8+4+2+1 = -113d
+d) 10000000b = -128d
+
+
+====================================================================
+LAB # 03 - ASSEMBLY LANGUAGE PROGRAM STRUCTURE
+====================================================================
+
+--------------------------------------------------------------
+QUESTION 1:
+Write down the CODE of following scenario
+- Input a one-digit number from keyboard
+- Save that number to DL register
+- Display the number you have entered in new line
+--------------------------------------------------------------
+CODE:
+
+.MODEL SMALL
+.STACK 100H
+.DATA
+.CODE
+MAIN PROC
+    MOV AX, @DATA
+    MOV DS, AX
+    MOV AH, 01H
+    INT 21H
+    MOV DL, AL
+    MOV BL, DL
+    MOV AH, 02H
+    MOV DL, 0DH
+    INT 21H
+    MOV DL, 0AH
+    INT 21H
+    MOV DL, BL
+    MOV AH, 02H
+    INT 21H
+    MOV AH, 4CH
+    INT 21H
+MAIN ENDP
+END MAIN
+
+OUTPUT:
+1
+1
+
+
+--------------------------------------------------------------
+QUESTION 2:
+Write down the CODE to input First Letter of your name and NOT echo.
+--------------------------------------------------------------
+CODE:
+
+.MODEL SMALL
+.STACK 100H
+.DATA
+.CODE
+MAIN PROC
+    MOV AX, @DATA
+    MOV DS, AX
+    MOV AH, 08H
+    INT 21H
+    MOV DL, AL
+    MOV AH, 4CH
+    INT 21H
+MAIN ENDP
+END MAIN
+
+
+--------------------------------------------------------------
+QUESTION 3:
+Write down the CODE to Display your name through ASCII Code (One
+character @ a time) each new character should display in new line.
+--------------------------------------------------------------
+CODE:
+
+.MODEL SMALL
+.STACK 100H
+.DATA
+.CODE
+MAIN PROC
+    MOV AX, @DATA
+    MOV DS, AX
+    MOV DL, 4DH        ; 'M'
+    MOV AH, 02H
+    INT 21H
+    CALL NEWLINE
+    MOV DL, 55H         ; 'U'
+    MOV AH, 02H
+    INT 21H
+    CALL NEWLINE
+    MOV DL, 4EH         ; 'N'
+    MOV AH, 02H
+    INT 21H
+    CALL NEWLINE
+    MOV DL, 45H         ; 'E'
+    MOV AH, 02H
+    INT 21H
+    CALL NEWLINE
+    MOV DL, 45H         ; 'E'
+    MOV AH, 02H
+    INT 21H
+    CALL NEWLINE
+    MOV DL, 42H         ; 'B'
+    MOV AH, 02H
+    INT 21H
+    MOV AH, 4CH
+    INT 21H
+MAIN ENDP
+NEWLINE PROC
+    MOV AH, 02H
+    MOV DL, 0DH
+    INT 21H
+    MOV DL, 0AH
+    INT 21H
+    RET
+NEWLINE ENDP
+END MAIN
+
+OUTPUT:
+M
+U
+N
+E
+E
+B
+
+
+--------------------------------------------------------------
+QUESTION 4:
+Design first letter of your name through suitable ASCII codes.
+--------------------------------------------------------------
+CODE:
+
+.MODEL SMALL
+.STACK 100H
+.DATA
+.CODE
+MAIN PROC
+    MOV AX, @DATA
+    MOV DS, AX
+    MOV DL, '*'
+    MOV AH, 02H
+    INT 21H
+    MOV DL, ' '
+    INT 21H
+    INT 21H
+    MOV DL, ' '
+    INT 21H
+    CALL NEWLINE
+    MOV DL, '*'
+    MOV AH, 02H
+    INT 21H
+    MOV DL, ' '
+    INT 21H
+    MOV DL, '*'
+    INT 21H
+    MOV DL, ' '
+    INT 21H
+    CALL NEWLINE
+    MOV DL, '*'
+    MOV AH, 02H
+    INT 21H
+    MOV DL, ' '
+    INT 21H
+    MOV DL, ' '
+    INT 21H
+    MOV DL, '*'
+    INT 21H
+    CALL NEWLINE
+    MOV DL, '*'
+    INT 21H
+    INT 21H
+    INT 21H
+    INT 21H
+    MOV DL, ' '
+    INT 21H
+    CALL NEWLINE
+    MOV DL, '*'
+    INT 21H
+    MOV DL, ' '
+    INT 21H
+    INT 21H
+    MOV DL, ' '
+    INT 21H
+    CALL NEWLINE
+    MOV DL, '*'
+    INT 21H
+    MOV AH, 4CH
+    INT 21H
+MAIN ENDP
+NEWLINE PROC
+    MOV AH, 02H
+    MOV DL, 0DH
+    INT 21H
+    MOV DL, 0AH
+    INT 21H
+    RET
+NEWLINE ENDP
+END MAIN
+
+OUTPUT:
+*   *
+**  **
+*  * *
+*    *
+*   *
+*
+
+
+====================================================================
+LAB # 04 - ASSEMBLER DIRECTIVES, CONSTANTS & IDENTIFIERS
+====================================================================
+
+--------------------------------------------------------------
+QUESTION 1:
+Refer to p-1, assemble the program and examine the listing file.
+Determine the opcode and size of each instruction inside the main
+procedure.
+--------------------------------------------------------------
+(REFERENCE p-1 PROGRAM USED FOR Q1-Q2)
+
+.MODEL SMALL
+.STACK 100H
+.DATA
+prompt equ "enter number $"
+msg    db prompt
+msg2   db 0ah, "you have entered $"
+n1     db ?, "$"
+.CODE
+MAIN PROC
+    mov ax, @data
+    mov DS, AX
+    lea dx, msg
+    mov ah, 9
+    int 21h
+    mov ah, 1
+    int 21h
+    mov n1, al
+    lea dx, msg2
+    mov ah, 9
+    int 21h
+    mov dl, n1
+    mov ah, 2
+    int 21h
+    mov ah, 4ch
+    int 21h
+main endp
+end main
+
+OUTPUT:
+enter number 4
+you have entered 4
+
+
+--------------------------------------------------------------
+QUESTION 2:
+Refer to p-1, examine the listing file and determine how many bytes
+reserved by each constant/variable also determine the address range
+occupied by each variable.
+--------------------------------------------------------------
+ANSWER:
+
+Variable        Bytes                                  Address range (DS offset, starting 0000h)
+prompt (EQU)    0                                       ------
+Msg             14                                      0000h-000Dh
+msg2            20 (0Ah + "you have entered $" = 1+19)  000Eh-0021h
+n1              2 (? + "$")                             0022h-0023h
+
+
+--------------------------------------------------------------
+QUESTION 3:
+Find the values that the assembler will generate for each of the
+directives below. Write your answer using two hex digits for each
+byte generated.
+i.   Byte1 DB 10110111b   Value: ?
+ii.  Byte2 DB 0B8h        Value: ?
+iii. Byte3 DB 'D'         Value: ?
+iv.  Byte3 DB 'd'         Value: ?
+v.   Byte4 DW 10000000b   Value: ?
+vi.  Byte5 DW 43,41,4F    Value: ?
+--------------------------------------------------------------
+ANSWER:
+i.   Byte1 DB 10110111b   Value: B7
+ii.  Byte2 DB 0B8h        Value: B8
+iii. Byte3 DB 'D'         Value: 44
+iv.  Byte3 DB 'd'         Value: 64
+v.   Byte4 DW 10000000b   Value: 80 00 (low byte 80h, high byte 00h)
+vi.  Byte5 DW 43,41,4F    Value: 43 00, 41 00, 4F 00 (each stored as a little-endian word)
+
+
+--------------------------------------------------------------
+QUESTION 4:
+Write an assembly language program to swap numbers stored at value1
+and value2. Assume value1 is last-digit-of-roll# and value2 is
+second-last-digit-of-your-roll#
+--------------------------------------------------------------
+CODE:
+
+.MODEL SMALL
+.STACK 100H
+.DATA
+VALUE1 DB 6        ; Last digit of roll number
+VALUE2 DB 7        ; Second last digit
+MSG1 DB 'Before Swap:$'
+MSG2 DB 13,10,'After Swap:$'
+.CODE
+MAIN PROC
+    MOV AX, @DATA
+    MOV DS, AX
+
+    ; Display "Before Swap"
+    LEA DX, MSG1
+    MOV AH, 09H
+    INT 21H
+
+    ; Print VALUE1
+    MOV AH, 02H
+    MOV DL, 13
+    INT 21H
+    MOV DL, 10
+    INT 21H
+    MOV DL, 'V'
+    INT 21H
+    MOV DL, '1'
+    INT 21H
+    MOV DL, '='
+    INT 21H
+    MOV DL, VALUE1
+    ADD DL, 30H
+    INT 21H
+
+    ; New line
+    MOV DL, 13
+    INT 21H
+    MOV DL, 10
+    INT 21H
+
+    ; Print VALUE2
+    MOV DL, 'V'
+    INT 21H
+    MOV DL, '2'
+    INT 21H
+    MOV DL, '='
+    INT 21H
+    MOV DL, VALUE2
+    ADD DL, 30H
+    INT 21H
+
+    ; Perform SWAP
+    MOV AL, VALUE1
+    MOV BL, VALUE2
+    MOV VALUE1, BL
+    MOV VALUE2, AL
+
+    ; Display "After Swap"
+    LEA DX, MSG2
+    MOV AH, 09H
+    INT 21H
+
+    ; Print VALUE1
+    MOV AH, 02H
+    MOV DL, 13
+    INT 21H
+    MOV DL, 10
+    INT 21H
+    MOV DL, 'V'
+    INT 21H
+    MOV DL, '1'
+    INT 21H
+    MOV DL, '='
+    INT 21H
+    MOV DL, VALUE1
+    ADD DL, 30H
+    INT 21H
+
+    ; New line
+    MOV DL, 13
+    INT 21H
+    MOV DL, 10
+    INT 21H
+
+    ; Print VALUE2
+    MOV DL, 'V'
+    INT 21H
+    MOV DL, '2'
+    INT 21H
+    MOV DL, '='
+    INT 21H
+    MOV DL, VALUE2
+    ADD DL, 30H
+    INT 21H
+
+    ; Exit
+    MOV AH, 4CH
+    INT 21H
+MAIN ENDP
+END MAIN
+
+OUTPUT:
+Before Swap:
+V1=6
+V2=7
+After Swap:
+V1=7
+V2=6
+
+
+--------------------------------------------------------------
+QUESTION 5:
+Write down the code to generate following output using DB.
+C
+ A
+   O
+--------------------------------------------------------------
+CODE:
+
+.MODEL SMALL
+.STACK 100H
+.DATA
+    LINE1 DB 'C', 0DH, 0AH, '$'
+    LINE2 DB ' A', 0DH, 0AH, '$'
+    LINE3 DB '   O', 0DH, 0AH, '$'
+.CODE
+MAIN PROC
+    MOV AX, @DATA
+    MOV DS, AX
+
+    LEA DX, LINE1
+    MOV AH, 09H
+    INT 21H
+
+    LEA DX, LINE2
+    MOV AH, 09H
+    INT 21H
+
+    LEA DX, LINE3
+    MOV AH, 09H
+    INT 21H
+
+    MOV AH, 4CH
+    INT 21H
+MAIN ENDP
+END MAIN
+
+OUTPUT:
+C
+ A
+   O
+
+
+====================================================================
+LAB # 05 - ARITHMETIC INSTRUCTIONS
+====================================================================
+
+--------------------------------------------------------------
+QUESTION 1:
+Assume num1 and num2 are 3 & 2 respectively. Your assembly code should
+generate the output as mentioned below:
+Num1+num2 = a ; where a,b,c,d are the results of specific operation.
+Num1-num2 = b
+Num1*num2 = c
+Num1/num2 = d
+--------------------------------------------------------------
+CODE:
+
+.MODEL SMALL
+.STACK 100H
+.DATA
+NUM1 DB 3
+NUM2 DB 2
+MA DB 0DH, 0AH, 'Num1 + Num2 = $'
+MS DB 0DH, 0AH, 'Num1 - Num2 = $'
+MM DB 0DH, 0AH, 'Num1 * Num2 = $'
+MD DB 0DH, 0AH, 'Num1 / Num2 = $'
+.CODE
+MAIN PROC
+    MOV AX, @DATA
+    MOV DS, AX
+
+    ; ---------- addition ----------
+    LEA DX, MA
+    MOV AH, 9
+    INT 21H
+    MOV AL, NUM1
+    ADD AL, NUM2          ; AL = 3 + 2 = 5
+    ADD AL, 30H            ; value -> ASCII digit
+    MOV DL, AL
+    MOV AH, 2
+    INT 21H
+
+    ; ---------- subtraction ----------
+    LEA DX, MS
+    MOV AH, 9
+    INT 21H
+    MOV AL, NUM1
+    SUB AL, NUM2          ; AL = 3 - 2 = 1
+    ADD AL, 30H
+    MOV DL, AL
+    MOV AH, 2
+    INT 21H
+
+    ; ---------- multiplication ----------
+    LEA DX, MM
+    MOV AH, 9
+    INT 21H
+    MOV AL, NUM1
+    MUL NUM2               ; AX = AL * NUM2 = 6
+    ADD AL, 30H
+    MOV DL, AL
+    MOV AH, 2
+    INT 21H
+
+    ; ---------- division ----------
+    LEA DX, MD
+    MOV AH, 9
+    INT 21H
+    MOV AL, NUM1
+    XOR AH, AH             ; AH must be 0 before 8-bit DIV (dividend = AX)
+    DIV NUM2                ; AL = quotient = 1, AH = remainder = 1
+    ADD AL, 30H
+    MOV DL, AL
+    MOV AH, 2
+    INT 21H
+
+    MOV AH, 4CH
+    INT 21H
+MAIN ENDP
+END MAIN
+
+OUTPUT:
+Num1 + Num2 = 5
+Num1 - Num2 = 1
+Num1 * Num2 = 6
+Num1 / Num2 = 1
+
+
+--------------------------------------------------------------
+QUESTION 2 (i):
+Write an assembly language program, assume 8,3,2 values for variables
+x, y and z, the output should display an appropriate label and value
+of the expression x - 2y + 2z
+--------------------------------------------------------------
+CODE:
+
+.MODEL SMALL
+.STACK 100H
+.DATA
+X DB 8
+Y DB 3
+Z DB 2
+MSG DB 0DH, 0AH, 'x - 2y + 2z = $'
+.CODE
+MAIN PROC
+    MOV AX, @DATA
+    MOV DS, AX
+
+    MOV AL, Y
+    ADD AL, AL            ; AL = 2y = 6
+    MOV BL, AL             ; BL = 2y
+    MOV AL, Z
+    ADD AL, AL            ; AL = 2z = 4
+    MOV CL, AL             ; CL = 2z
+    MOV AL, X              ; AL = x = 8
+    SUB AL, BL             ; 8 - 6 = 2
+    ADD AL, CL             ; 2 + 4 = 6
+    MOV BH, AL             ; park the answer
+
+    LEA DX, MSG
+    MOV AH, 9
+    INT 21H
+    MOV DL, BH
+    ADD DL, 30H
+    MOV AH, 2
+    INT 21H
+
+    MOV AH, 4CH
+    INT 21H
+MAIN ENDP
+END MAIN
+
+OUTPUT:
+x - 2y + 2z = 6
+
+
+--------------------------------------------------------------
+QUESTION 2 (ii):
+Modify above code by taking input for x, y and z, and compute the
+value of x - 2y + 2z
+--------------------------------------------------------------
+CODE:
+
+.MODEL SMALL
+.STACK 100H
+.DATA
+PX DB 0DH, 0AH, 'Enter x : $'
+PY DB 0DH, 0AH, 'Enter y : $'
+PZ DB 0DH, 0AH, 'Enter z : $'
+MR DB 0DH, 0AH, 'x - 2y + 2z = $'
+X DB ?
+Y DB ?
+Z DB ?
+.CODE
+MAIN PROC
+    MOV AX, @DATA
+    MOV DS, AX
+
+    LEA DX, PX
+    MOV AH, 9
+    INT 21H
+    MOV AH, 1
+    INT 21H
+    SUB AL, 30H            ; ASCII -> value
+    MOV X, AL
+
+    LEA DX, PY
+    MOV AH, 9
+    INT 21H
+    MOV AH, 1
+    INT 21H
+    SUB AL, 30H
+    MOV Y, AL
+
+    LEA DX, PZ
+    MOV AH, 9
+    INT 21H
+    MOV AH, 1
+    INT 21H
+    SUB AL, 30H
+    MOV Z, AL
+
+    MOV AL, Y
+    ADD AL, AL            ; 2y
+    MOV BL, AL
+    MOV AL, Z
+    ADD AL, AL            ; 2z
+    MOV CL, AL
+    MOV AL, X
+    SUB AL, BL            ; AL = x - 2y + 2z
+    ADD AL, CL
+    MOV BH, AL
+
+    LEA DX, MR
+    MOV AH, 9
+    INT 21H
+    MOV DL, BH
+    ADD DL, 30H
+    MOV AH, 2
+    INT 21H
+
+    MOV AH, 4CH
+    INT 21H
+MAIN ENDP
+END MAIN
+
+OUTPUT:
+Enter x: 2
+Enter y: 3
+Enter z: 4
+x - 2y + 2z = 4
+
+
+--------------------------------------------------------------
+QUESTION 3:
+Examine the list file of Q2i and write down the bytes reserved in
+memory by x,y,z and also note the operation codes of each instruction
+--------------------------------------------------------------
+ANSWER:
+
+For Q2(i):
+x DB 8
+y DB 3
+z DB 2
+
+Variable   Directive   Memory Reserved
+x          DB          1 Byte
+y          DB          1 Byte
+z          DB          1 Byte
+Total Reserved = 3 Bytes
+
+Opcodes of Main Instructions:
+Instruction        Opcode (Hex)
+MOV AX,@DATA        B8
+MOV DS,AX           8E D8
+MOV AL,y             A0
+ADD AL,y             02 / 00 style ADD
+MOV BL,z             8A
+ADD BL,z             02 / 00 style ADD
+MOV CL,x             8A
+SUB CL,AL            28 C1
+ADD CL,BL            00 D9
+MOV AH,09H           B4 09
+INT 21H              CD 21
+ADD CL,30H           80 C1 30
+MOV DL,CL            8A D1
+MOV AH,02H           B4 02
+INT 21H              CD 21
+MOV AH,4CH           B4 4C
+INT 21H              CD 21
+
+Result of Q2(i):
+x-2y+2z=8-6+4=6
+Memory used by x, y, z = 3 bytes.
+
+
+====================================================================
+LAB # 06 - PROGRAM CONTROL INSTRUCTIONS (BRANCHING IN X86 ASM)
+====================================================================
+
+--------------------------------------------------------------
+QUESTION 1:
+Write an assembly language program that repeatedly (forever)
+calculates 1*2*3*...*n.
+--------------------------------------------------------------
+CODE:
+
+.MODEL SMALL
+.STACK 100H
+.CODE
+MAIN PROC
+    MOV AX, 1          ; running product
+    MOV BX, 1          ; n
+FOREVER:
+    INC BX              ; n = n + 1
+    MUL BX               ; DX:AX = AX * BX (product grows each pass)
+    JMP FOREVER          ; unconditional jump = infinite loop
+MAIN ENDP
+END MAIN
+
+
+--------------------------------------------------------------
+QUESTION 2:
+Assume for each part of this exercise that the AX contains 00 4F and
+the doubleword referenced by value contains FF38. Determine whether
+each of the following conditional branch instructions causes a
+transfer of control to label dest.
+
+i.   cmp ax,value
+     jb dest
+ii.  cmp ax,value
+     ja dest
+iii. cmp ax,04fh
+     je dest
+iv.  add ax,200
+     jne dest
+--------------------------------------------------------------
+ANSWER:
+
+Part  Instruction Sequence          Answer   Reason
+i     cmp ax,value / jb dest        YES      Comparing AX(004Fh=79) to value(FF38h) as UNSIGNED
+                                              numbers: 79 is numerically far smaller than
+                                              FF38h(65,336), so the subtraction AX-value produces a
+                                              borrow -> CF=1. JB tests CF=1, so the jump is taken.
+
+ii    cmp ax,value / ja dest        NO       JA requires CF=0 AND ZF=0. Since CF=1 (from the same
+                                              comparison as part i), the "above" condition fails, so the
+                                              jump is NOT taken.
+
+iii   cmp ax,04Fh / je dest         YES      AX already equals 004Fh, so comparing it to the
+                                              immediate value 04Fh gives a zero result -> ZF=1. JE
+                                              tests ZF=1, so the jump is taken.
+
+iv    add ax,200 / jne dest         YES      200 (decimal) = 00C8h. AX = 004Fh + 00C8h = 0117h,
+                                              which is non-zero -> ZF=0. JNE tests ZF=0, so the jump is
+                                              taken.
+
+
+--------------------------------------------------------------
+QUESTION 3:
+Write down the code to find number input by user is EVEN or ODD.
+Save "Enter number " @ Location loc1
+Save "Number is EVEN"@ Location loc2
+Save "Number is ODD" @ Location loc3
+Hint: Save the input to another register (Say bl); Mov 2 to Al;
+Divide bl to al
+--------------------------------------------------------------
+CODE:
+
+.MODEL SMALL
+.STACK 100H
+.DATA
+LOC1 DB 0DH, 0AH, 'Enter number : $'
+LOC2 DB 0DH, 0AH, 'Number is EVEN$'
+LOC3 DB 0DH, 0AH, 'Number is ODD$'
+.CODE
+MAIN PROC
+    MOV AX, @DATA
+    MOV DS, AX
+
+    LEA DX, LOC1
+    MOV AH, 9
+    INT 21H
+
+    MOV AH, 1                ; read one digit
+    INT 21H
+    SUB AL, 30H               ; ASCII -> value
+    MOV BL, AL                ; save input (lab hint)
+    MOV AL, BL                ; number back in AL for division
+    XOR AH, AH                ; AX = number
+    MOV BL, 2
+    DIV BL                     ; AL = quotient, AH = remainder
+    CMP AH, 0                  ; remainder 0 -> even
+    JE ITSEVEN                 ; CONDITIONAL jump
+    LEA DX, LOC3                ; odd path
+    MOV AH, 9
+    INT 21H
+    JMP FINISH                  ; UNCONDITIONAL jump
+ITSEVEN:
+    LEA DX, LOC2
+    MOV AH, 9
+    INT 21H
+FINISH:
+    MOV AH, 4CH
+    INT 21H
+MAIN ENDP
+END MAIN
+
+OUTPUT:
+Enter number: 3
+Number is ODD
+
+
+--------------------------------------------------------------
+QUESTION 4:
+Write down the code to find Largest number using @least one
+conditional & unconditional jump instructions. Input two numbers from
+user; Output should look like as:
+- Enter number 1:
+- Enter number 2:
+  Largest number is:
+(save above strings @ locations msg1, msg2 and msg3 of DS)
+--------------------------------------------------------------
+CODE:
+
+.MODEL SMALL
+.STACK 100H
+.DATA
+MSG1 DB 0DH, 0AH, 'Enter number 1 : $'
+MSG2 DB 0DH, 0AH, 'Enter number 2 : $'
+MSG3 DB 0DH, 0AH, 'Largest number is : $'
+.CODE
+MAIN PROC
+    MOV AX, @DATA
+    MOV DS, AX
+
+    LEA DX, MSG1
+    MOV AH, 9
+    INT 21H
+    MOV AH, 1
+    INT 21H
+    MOV BL, AL           ; number 1 (ASCII - comparing ASCII digits is safe)
+
+    LEA DX, MSG2
+    MOV AH, 9
+    INT 21H
+    MOV AH, 1
+    INT 21H
+    MOV CL, AL           ; number 2
+
+    LEA DX, MSG3
+    MOV AH, 9
+    INT 21H
+
+    CMP BL, CL           ; conditional: number1 > number2 ?
+    JA FIRSTBIG          ; no -> number2 is largest (or equal)
+    MOV DL, CL
+    JMP SHOWIT             ; unconditional
+FIRSTBIG:
+    MOV DL, BL            ; yes -> number1 is largest
+SHOWIT:
+    MOV AH, 2
+    INT 21H
+    MOV AH, 4CH
+    INT 21H
+MAIN ENDP
+END MAIN
+
+OUTPUT:
+Enter number 1: 3
+Enter number 2: 7
+Largest number is: 7
+
+
+--------------------------------------------------------------
+QUESTION 5:
+Repeat the Q4 to find largest number by using @least one conditional &
+unconditional jump instructions. Input two numbers from user;
+Output should look like as:
+- Enter number 1:
+- Enter number 2:
+  Largest number is:
+(save above strings @ locations msg1,msg2 and msg3 of DS)
+Save numbers (input by user) @ locations num1 and num2 of DS
+--------------------------------------------------------------
+CODE:
+
+.MODEL SMALL
+.STACK 100H
+.DATA
+MSG1 DB 0DH, 0AH, 'Enter number 1 : $'
+MSG2 DB 0DH, 0AH, 'Enter number 2 : $'
+MSG3 DB 0DH, 0AH, 'Largest number is : $'
+NUM1 DB ?
+NUM2 DB ?
+.CODE
+MAIN PROC
+    MOV AX, @DATA
+    MOV DS, AX
+
+    LEA DX, MSG1
+    MOV AH, 9
+    INT 21H
+    MOV AH, 1
+    INT 21H
+    SUB AL, 30H
+    MOV NUM1, AL          ; saved in DS
+
+    LEA DX, MSG2
+    MOV AH, 9
+    INT 21H
+    MOV AH, 1
+    INT 21H
+    SUB AL, 30H
+    MOV NUM2, AL          ; saved in DS
+
+    LEA DX, MSG3
+    MOV AH, 9
+    INT 21H
+
+    MOV AL, NUM1
+    CMP AL, NUM2
+    JAE N1BIG              ; conditional jump
+    MOV DL, NUM2
+    JMP PRINTIT             ; unconditional jump
+N1BIG:
+    MOV DL, NUM1
+PRINTIT:
+    ADD DL, 30H             ; value -> ASCII
+    MOV AH, 2
+    INT 21H
+    MOV AH, 4CH
+    INT 21H
+MAIN ENDP
+END MAIN
+
+OUTPUT:
+Enter number 1: 4
+Enter number 2: 5
+Largest number is: 5
+
+
+====================================================================
+LAB 07 - IMPLEMENTATION OF LOOP STRUCTURES IN X86 ASSEMBLY LANGUAGE
+====================================================================
+
+--------------------------------------------------------------
+QUESTION 1:
+Write down the code to Print following output:
+123456789
+1357
+2468
+--------------------------------------------------------------
+CODE:
+
+; Q1  Print 123456789 / 1357 / 2468
+.MODEL SMALL
+.STACK 100H
+.DATA
+.CODE
+MAIN PROC
+    MOV AX,@DATA
+    MOV DS,AX
+    MOV DL,'1'
+    MOV CX,9
+L1: MOV AH,2
+    INT 21H
+    INC DL
+    LOOP L1
+    MOV AH,2
+    MOV DL,0DH
+    INT 21H
+    MOV DL,0AH
+    INT 21H
+    MOV DL,'1'
+    MOV CX,4
+L2: MOV AH,2
+    INT 21H
+    ADD DL,2
+    LOOP L2
+    MOV AH,2
+    MOV DL,0DH
+    INT 21H
+    MOV DL,0AH
+    INT 21H
+    MOV DL,'2'
+    MOV CX,4
+L3: MOV AH,2
+    INT 21H
+    ADD DL,2
+    LOOP L3
+    MOV AH,4CH
+    INT 21H
+MAIN ENDP
+END MAIN
+
+OUTPUT:
+123456789
+1357
+2468
+
+
+--------------------------------------------------------------
+QUESTION 2:
+Consider the following pseudocode; and write its equivalent assembly
+program.
+i.   Repeat:
+        add count to sum;
+        add 1 to count;
+     until (sum > 1000);
+
+ii.  for index := 1 to 50 loop
+        ... { loop body using index }
+     end for;
+
+iii. repeat
+        add 2*count to sum;
+        add 1 to count;
+     until (sum > 1000);
+--------------------------------------------------------------
+CODE:
+
+.MODEL SMALL
+.STACK 100H
+.DATA
+.CODE
+MAIN PROC
+    MOV AX,@DATA
+    MOV DS,AX
+; ===== Part i =====
+    MOV AX,0        ; sum
+    MOV CX,0        ; count
+REPEAT1:
+    ADD AX,CX
+    INC CX
+    CMP AX,1000
+    JLE REPEAT1     ; until sum > 1000
+; ===== Part ii =====
+    MOV SI,1        ; index
+    MOV CX,50
+FORLOOP:
+    INC SI
+    LOOP FORLOOP
+; ===== Part iii =====
+    MOV AX,0        ; sum
+    MOV CX,0        ; count
+REPEAT3:
+    MOV BX,CX
+    SHL BX,1        ; 2*count
+    ADD AX,BX
+    INC CX
+    CMP AX,1000
+    JLE REPEAT3     ; until sum > 1000
+    MOV AH,4CH
+    INT 21H
+MAIN ENDP
+END MAIN
+
+
+--------------------------------------------------------------
+QUESTION 3:
+Write down the assembly code of a program that can take input from
+user 3 times and calculate their sum.
+--------------------------------------------------------------
+CODE:
+
+.MODEL SMALL
+.STACK 100H
+.DATA
+.CODE
+MAIN PROC
+    MOV AX,@DATA
+    MOV DS,AX
+    MOV BX,0        ; sum
+    MOV CX,3        ; take input 3 times
+INPUTLOOP:
+    MOV AH,1
+    INT 21H         ; read char into AL
+    SUB AL,30H       ; convert ASCII to number
+    MOV AH,0
+    ADD BX,AX
+    LOOP INPUTLOOP
+    MOV AH,4CH
+    INT 21H
+MAIN ENDP
+END MAIN
+
+OUTPUT:
+123
+
+
+====================================================================
+LAB # 08 - PROCEDURES IN X86 ASSEMBLY LANGUAGE
+====================================================================
+
+--------------------------------------------------------------
+QUESTION 1:
+Write assembly code of a procedure that computes the value of
+b*b-4*a*c, where a,b,c are user provided inputs
+--------------------------------------------------------------
+CODE:
+
+; LAB 08 - Q1 : PROCEDURE computes b*b - 4*a*c (a, b, c typed by user).
+; Structure: MAIN -> CALL GETNUMS -> CALL DISCRIM -> CALL SHOWNUM
+; Negative answers are handled too (prints the minus sign).
+; Sample run: a=1 b=5 c=2 -> 25 - 8 = 17
+.MODEL SMALL
+.STACK 100H
+.DATA
+PA DB 0DH, 0AH, 'Enter a : $'
+PB DB 0DH, 0AH, 'Enter b : $'
+PC DB 0DH, 0AH, 'Enter c : $'
+PR DB 0DH, 0AH, 'b*b - 4*a*c = $'
+A1 DB ?
+B1 DB ?
+C1 DB ?
+.CODE
+MAIN PROC
+    MOV AX, @DATA
+    MOV DS, AX
+    CALL GETNUMS       ; fills A1, B1, C1 (CALL pushes return IP on stack)
+    CALL DISCRIM        ; BX = b*b - 4*a*c (signed)
+    LEA DX, PR
+    MOV AH, 9
+    INT 21H
+    CALL SHOWNUM         ; prints BX with sign
+    MOV AH, 4CH
+    INT 21H
+MAIN ENDP
+
+GETNUMS PROC              ; reads three single digits into A1/B1/C1
+    LEA DX, PA
+    MOV AH, 9
+    INT 21H
+    MOV AH, 1
+    INT 21H
+    SUB AL, 30H
+    MOV A1, AL
+    LEA DX, PB
+    MOV AH, 9
+    INT 21H
+    MOV AH, 1
+    INT 21H
+    SUB AL, 30H
+    MOV B1, AL
+    LEA DX, PC
+    MOV AH, 9
+    INT 21H
+    MOV AH, 1
+    INT 21H
+    SUB AL, 30H
+    MOV C1, AL
+    RET                     ; pops return IP -> back to MAIN
+GETNUMS ENDP
+
+DISCRIM PROC                ; BX = B1*B1 - 4*A1*C1
+    MOV AL, B1
+    MUL B1                   ; AX = b*b
+    MOV BX, AX
+    MOV AL, A1
+    MOV DL, 4
+    MUL DL                   ; AX = 4*a  (small, fits in AL)
+    MUL C1                    ; AX = (4a) * c = 4*a*c
+    SUB BX, AX                ; b*b - 4ac (may go negative)
+    RET
+DISCRIM ENDP
+
+SHOWNUM PROC                  ; prints SIGNED value of BX in decimal
+    CMP BX, 0
+    JGE POSI
+    MOV DL, '-'                ; negative -> print sign, then magnitude
+    MOV AH, 2
+    INT 21H
+    NEG BX
+POSI:
+    MOV AX, BX
+    MOV BX, 10
+    XOR CX, CX
+CUT:
+    XOR DX, DX
+    DIV BX
+    PUSH DX
+    INC CX
+    CMP AX, 0
+    JNE CUT
+SHOW:
+    POP DX
+    ADD DL, 30H
+    MOV AH, 2
+    INT 21H
+    LOOP SHOW
+    RET
+SHOWNUM ENDP
+END MAIN
+
+OUTPUT:
+Enter a: 4
+Enter b: 5
+Enter c: 2
+b*b - 4*a*c = -7
+
+
+--------------------------------------------------------------
+QUESTION 2:
+Write code of a program that perform 4 basic arithmetic operations on
+user provided input. Code should have at least four procedures.
+--------------------------------------------------------------
+CODE:
+
+; LAB 08 - Q2 : 4 basic arithmetic operations on user input,
+; with SIX procedures: GETNUMS, DOADD, DOSUB, DOMUL, DODIV, SHOWAX.
+; (enter number 2 as non-zero, warna DIV error aayega)
+.MODEL SMALL
+.STACK 100H
+.DATA
+P1 DB 0DH, 0AH, 'Enter number 1 : $'
+P2 DB 0DH, 0AH, 'Enter number 2 : $'
+MA DB 0DH, 0AH, 'Sum        = $'
+MS DB 0DH, 0AH, 'Difference = $'
+MM DB 0DH, 0AH, 'Product    = $'
+MDQ DB 0DH, 0AH, 'Quotient   = $'
+MDR DB '  Remainder = $'
+N1 DB ?
+N2 DB ?
+RESAV DB ?
+.CODE
+MAIN PROC
+    MOV AX, @DATA
+    MOV DS, AX
+    CALL GETNUMS
+    CALL DOADD
+    CALL DOSUB
+    CALL DOMUL
+    CALL DODIV
+    MOV AH, 4CH
+    INT 21H
+MAIN ENDP
+
+GETNUMS PROC
+    LEA DX, P1
+    MOV AH, 9
+    INT 21H
+    MOV AH, 1
+    INT 21H
+    SUB AL, 30H
+    MOV N1, AL
+    LEA DX, P2
+    MOV AH, 9
+    INT 21H
+    MOV AH, 1
+    INT 21H
+    SUB AL, 30H
+    MOV N2, AL
+    RET
+GETNUMS ENDP
+
+DOADD PROC
+    LEA DX, MA
+    MOV AH, 9
+    INT 21H
+    MOV AL, N1
+    ADD AL, N2          ; max 18, fits in AL
+    XOR AH, AH
+    CALL SHOWAX
+    RET
+DOADD ENDP
+
+DOSUB PROC                 ; result can be negative -> handle the sign
+    LEA DX, MS
+    MOV AH, 9
+    INT 21H
+    MOV AL, N1
+    SUB AL, N2
+    CBW                      ; sign-extend AL into AX
+    CMP AX, 0
+    JGE SPOS
+    PUSH AX
+    MOV DL, '-'
+    MOV AH, 2
+    INT 21H
+    POP AX
+    NEG AX
+SPOS:
+    CALL SHOWAX
+    RET
+DOSUB ENDP
+
+DOMUL PROC
+    LEA DX, MM
+    MOV AH, 9
+    INT 21H
+    MOV AL, N1
+    MUL N2                   ; AX = N1 * N2
+    CALL SHOWAX
+    RET
+DOMUL ENDP
+
+DODIV PROC
+    LEA DX, MDQ
+    MOV AH, 9
+    INT 21H
+    MOV AL, N1
+    XOR AH, AH
+    DIV N2                    ; AL = quotient, AH = remainder
+    MOV RESAV, AH              ; save remainder in memory (SHOWAX destroys registers)
+    XOR AH, AH
+    CALL SHOWAX                 ; print quotient
+    LEA DX, MDR
+    MOV AH, 9
+    INT 21H
+    MOV AL, RESAV
+    XOR AH, AH
+    CALL SHOWAX                  ; print remainder
+    RET
+DODIV ENDP
+
+SHOWAX PROC                       ; prints UNSIGNED AX in decimal
+    MOV BX, 10
+    XOR CX, CX
+CUT:
+    XOR DX, DX
+    DIV BX
+    PUSH DX
+    INC CX
+    CMP AX, 0
+    JNE CUT
+SHOW:
+    POP DX
+    ADD DL, 30H
+    MOV AH, 2
+    INT 21H
+    LOOP SHOW
+    RET
+SHOWAX ENDP
+END MAIN
+
+OUTPUT:
+Enter number 1: 4
+Enter number 2: 7
+Sum        = 11
+Difference = -3
+Product    = 28
+Quotient   = 0  Remainder = 4
+
+
+--------------------------------------------------------------
+QUESTION 3:
+Write down the code of following scenario. Program should have 2
+procedures.
+Flowchart: User Input -> if Input == 1 print the TRUE box,
+otherwise print the FALSE box.
+--------------------------------------------------------------
+CODE:
+
+; LAB 08 - Q3 : flowchart -> User Input; if Input == 1 print the TRUE box,
+; otherwise print the FALSE box. Exactly TWO procedures: TRUEP and FALSEP.
+.MODEL SMALL
+.STACK 100H
+.DATA
+PIN  DB 0DH, 0AH, 'User Input : $'
+TMSG DB 0DH, 0AH, '***********', 0DH, 0AH, '   True', 0DH, 0AH, '***********$'
+FMSG DB 0DH, 0AH, '***********', 0DH, 0AH, '   False', 0DH, 0AH, '***********$'
+.CODE
+MAIN PROC
+    MOV AX, @DATA
+    MOV DS, AX
+    LEA DX, PIN
+    MOV AH, 9
+    INT 21H
+    MOV AH, 1
+    INT 21H                    ; AL = character typed
+    CMP AL, '1'                 ; Input == 1 ?
+    JE YES1
+    CALL FALSEP                  ; decision -> False box
+    JMP OUT1
+YES1:
+    CALL TRUEP                    ; decision -> True box
+OUT1:
+    MOV AH, 4CH                    ; END of flowchart
+    INT 21H
+MAIN ENDP
+
+TRUEP PROC
+    LEA DX, TMSG
+    MOV AH, 9
+    INT 21H
+    RET
+TRUEP ENDP
+
+FALSEP PROC
+    LEA DX, FMSG
+    MOV AH, 9
+    INT 21H
+    RET
+FALSEP ENDP
+END MAIN
+
+OUTPUT:
+User Input: 5
+***********
+   False
+***********
+
+
+====================================================================
+LAB # 9 - DEVELOPMENT OF MACROS IN X86 ASSEMBLY LANGUAGE
+====================================================================
+
+--------------------------------------------------------------
+QUESTION 1:
+Write code that calculate and print value of Length * Breadth where
+length and breadth are 2 & 4 respectively.
+--------------------------------------------------------------
+CODE:
+
+.MODEL SMALL
+.STACK 100H
+
+.DATA
+RESULT DB ?
+
+MULTIPLY MACRO A,B
+    MOV AL,A
+    MOV BL,B
+    MUL BL
+    MOV RESULT,AL
+ENDM
+
+.CODE
+MAIN PROC
+
+MOV AX,@DATA
+MOV DS,AX
+
+MULTIPLY 2,4
+
+MOV DL,RESULT
+ADD DL,30H
+MOV AH,2
+INT 21H
+
+MOV AH,4CH
+INT 21H
+
+MAIN ENDP
+END MAIN
+
+OUTPUT:
+8
+
+
+--------------------------------------------------------------
+QUESTION 2:
+Repeat Q1-lab # 8, Write Macro definition of a procedure having 3
+arguments a,b,c and called it from main procedure.
+--------------------------------------------------------------
+CODE:
+
+.MODEL SMALL
+.STACK 100H
+
+.DATA
+A DB ?
+B DB ?
+C DB ?
+
+MSG1 DB "Enter A: $"
+MSG2 DB 13,10,"Enter B: $"
+MSG3 DB 13,10,"Enter C: $"
+
+RESULT DB ?
+
+CALCULATE MACRO X,Y,Z
+
+MOV AL,Y
+MUL Y
+MOV BL,AL
+
+MOV AL,X
+MOV CL,4
+MUL CL
+MUL Z
+
+SUB BL,AL
+MOV RESULT,BL
+
+ENDM
+
+.CODE
+MAIN PROC
+
+MOV AX,@DATA
+MOV DS,AX
+
+LEA DX,MSG1
+MOV AH,9
+INT 21H
+
+MOV AH,1
+INT 21H
+SUB AL,30H
+MOV A,AL
+
+LEA DX,MSG2
+MOV AH,9
+INT 21H
+
+MOV AH,1
+INT 21H
+SUB AL,30H
+MOV B,AL
+
+LEA DX,MSG3
+MOV AH,9
+INT 21H
+
+MOV AH,1
+INT 21H
+SUB AL,30H
+MOV C,AL
+
+CALCULATE A,B,C
+
+MOV DL,RESULT
+ADD DL,30H
+MOV AH,2
+INT 21H
+
+MOV AH,4CH
+INT 21H
+
+MAIN ENDP
+END MAIN
+
+OUTPUT:
+Enter A: 4
+Enter B: 5
+Enter C: 60
+
+
+--------------------------------------------------------------
+QUESTION 3:
+Write down the assembly code of following output using Only One Macro
+definition:
+My name is xxxxx
+My rollnumber is yyyyy
+What is Your name
+--------------------------------------------------------------
+CODE:
+
+.MODEL SMALL
+.STACK 100H
+
+.DATA
+
+MSG1 DB "My name is Muzammil Ahmed$"
+MSG2 DB 13,10,"My rollnumber is CS-12345$"
+MSG3 DB 13,10,"What is Your name$"
+
+PRINT MACRO MESSAGE
+    MOV AH,9
+    LEA DX,MESSAGE
+    INT 21H
+ENDM
+
+.CODE
+MAIN PROC
+
+MOV AX,@DATA
+MOV DS,AX
+
+PRINT MSG1
+PRINT MSG2
+PRINT MSG3
+
+MOV AH,4CH
+INT 21H
+
+MAIN ENDP
+END MAIN
+
+OUTPUT:
+My name is Muzammil Ahmed
+My rollnumber is CS-12345
+What is Your name
+
+
+--------------------------------------------------------------
+QUESTION 4:
+Using Macros write down the code to solve following expression:
+x - 2y + 2z
+Where x,y,z are values provided by the user. Code should have at
+least two Macros
+--------------------------------------------------------------
+CODE:
+
+.MODEL SMALL
+.STACK 100H
+
+.DATA
+
+X DB ?
+Y DB ?
+Z DB ?
+
+RESULT DB ?
+
+MSG1 DB "Enter X: $"
+MSG2 DB 13,10,"Enter Y: $"
+MSG3 DB 13,10,"Enter Z: $"
+
+INPUT MACRO MESSAGE,VAR
+
+LEA DX,MESSAGE
+MOV AH,9
+INT 21H
+
+MOV AH,1
+INT 21H
+SUB AL,30H
+MOV VAR,AL
+
+ENDM
+
+CALCULATE MACRO
+
+MOV AL,X
+
+MOV BL,Y
+ADD BL,Y
+SUB AL,BL
+
+MOV BL,Z
+ADD BL,Z
+ADD AL,BL
+
+MOV RESULT,AL
+
+ENDM
+
+.CODE
+MAIN PROC
+
+MOV AX,@DATA
+MOV DS,AX
+
+INPUT MSG1,X
+INPUT MSG2,Y
+INPUT MSG3,Z
+
+CALCULATE
+
+MOV DL,RESULT
+ADD DL,30H
+MOV AH,2
+INT 21H
+
+MOV AH,4CH
+INT 21H
+
+MAIN ENDP
+END MAIN
+
+OUTPUT:
+Enter X: 1
+Enter Y: 3
+Enter Z: 55
+
+
+====================================================================
+LAB # 10 - ARRAY PROCESSING IN X86 ASSEMBLY LANGUAGE
+====================================================================
+
+--------------------------------------------------------------
+QUESTION 1:
+Calculate and display the sum of three numbers entered by user, save
+input in an array.
+--------------------------------------------------------------
+CODE:
+
+.MODEL small
+.STACK 100h
+.DATA
+    arr    DB 3 DUP(?)      ; array to store 3 numbers (as digits 0-9)
+    sum    DB ?
+    msg1   DB 'Enter 3 single digit numbers:$'
+    msg2   DB 0Dh, 0Ah, 'Sum = $'
+    nl     DB 0Dh, 0Ah, '$'
+
+.CODE
+MAIN PROC
+    MOV AX, @DATA
+    MOV DS, AX
+
+    LEA DX, msg1
+    MOV AH, 09h
+    INT 21h
+
+    MOV CX, 3
+    MOV BX, 0
+
+INPUT_LOOP:
+    MOV DX, OFFSET nl
+    MOV AH, 09h
+    INT 21h
+
+    MOV AH, 01h            ; read character
+    INT 21h
+    SUB AL, '0'              ; convert ASCII to number
+    MOV arr[BX], AL
+
+    INC BX
+    LOOP INPUT_LOOP
+
+    ; sum the array
+    MOV AL, 0
+    MOV BX, 0
+    MOV CX, 3
+SUM_LOOP:
+    ADD AL, arr[BX]
+    INC BX
+    LOOP SUM_LOOP
+    MOV sum, AL
+
+    ; display sum
+    LEA DX, msg2
+    MOV AH, 09h
+    INT 21h
+
+    MOV AL, sum
+    ADD AL, '0'               ; convert back to ASCII (works for sum 0-9)
+    MOV DL, AL
+    MOV AH, 02h
+    INT 21h
+
+    MOV AH, 4Ch
+    INT 21h
+MAIN ENDP
+END MAIN
+
+OUTPUT:
+Enter 3 single digit numbers:
+1
+2
+3
+Sum = 6
+
+
+--------------------------------------------------------------
+QUESTION 2:
+Enter 10 elements in an array using input function and display in new
+line.
+--------------------------------------------------------------
+CODE:
+
+.MODEL small
+.STACK 100h
+.DATA
+    arr    DB 10 DUP(?)
+    msg1   DB 'Enter 10 single digit numbers:$'
+    msg2   DB 0Dh, 0Ah, 'Array elements: $'
+    nl     DB 0Dh, 0Ah, '$'
+
+.CODE
+MAIN PROC
+    MOV AX, @DATA
+    MOV DS, AX
+
+    LEA DX, msg1
+    MOV AH, 09h
+    INT 21h
+
+    MOV CX, 10
+    MOV BX, 0
+
+INPUT_LOOP:
+    MOV DX, OFFSET nl
+    MOV AH, 09h
+    INT 21h
+
+    MOV AH, 01h
+    INT 21h
+    SUB AL, '0'
+    MOV arr[BX], AL
+
+    INC BX
+    LOOP INPUT_LOOP
+
+    ; display header
+    LEA DX, msg2
+    MOV AH, 09h
+    INT 21h
+
+    ; display array elements, each on new line
+    MOV BX, 0
+    MOV CX, 10
+DISPLAY_LOOP:
+    MOV DX, OFFSET nl
+    MOV AH, 09h
+    INT 21h
+
+    MOV AL, arr[BX]
+    ADD AL, '0'
+    MOV DL, AL
+    MOV AH, 02h
+    INT 21h
+
+    INC BX
+    LOOP DISPLAY_LOOP
+
+    MOV AH, 4Ch
+    INT 21h
+MAIN ENDP
+END MAIN
+
+OUTPUT:
+Enter 10 single digit numbers:
+1
+2
+3
+4
+5
+6
+7
+8
+9
+1
+
+Array elements:
+1
+2
+3
+4
+5
+6
+7
+8
+9
+(10th element shown as entered)
+
+
+--------------------------------------------------------------
+QUESTION 3:
+Write a code to Save your name in an array and Display in reverse
+order.
+--------------------------------------------------------------
+CODE:
+
+.MODEL small
+.STACK 100h
+.DATA
+    myName  DB 'Muzammil$'          ; your name, $ terminator for display
+    len     EQU 8                    ; length of "Muzammil" (without $)
+    msg1    DB 'Name (normal): $'
+    msg2    DB 0Dh, 0Ah, 'Name (reversed): $'
+
+.CODE
+MAIN PROC
+    MOV AX, @DATA
+    MOV DS, AX
+
+    ; display original name
+    LEA DX, msg1
+    MOV AH, 09h
+    INT 21h
+
+    LEA DX, myName
+    MOV AH, 09h
+    INT 21h
+
+    ; display reversed name
+    LEA DX, msg2
+    MOV AH, 09h
+    INT 21h
+
+    MOV CX, len
+    MOV SI, len - 1        ; index of last character
+
+REVERSE_LOOP:
+    MOV DL, myName[SI]
+    MOV AH, 02h
+    INT 21h
+
+    DEC SI
+    LOOP REVERSE_LOOP
+
+    MOV AH, 4Ch
+    INT 21h
+MAIN ENDP
+END MAIN
+
+OUTPUT:
+Name (normal): Muzammil
+Name (reversed): limmazuM
+
+
+====================================================================
+END OF DOCUMENT - ALL 10 LABS EXTRACTED
+====================================================================
